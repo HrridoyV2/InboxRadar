@@ -20,6 +20,22 @@ InboxRadar monitors your connected inbox (or simulates it using structured mock 
 - **AI Engine**: Google Gemini (Flash Latest) — High-speed cognitive analysis with strict JSON output parsing for highly accurate classification.
 - **Real-Time Interface**: WebSockets (native) + HTML5 Browser Notifications API.
 
+## 🌍 Environment Configurations (Local vs Production)
+
+InboxRadar supports two execution modes out-of-the-box, controlled by the `APP_ENV` variable in your `.env` file.
+
+### 1. Local Development (`APP_ENV=development`)
+- Uses the completely isolated, local PostgreSQL Docker container.
+- No external database required.
+- Requires `DATABASE_URL=postgresql://user:password@db:5432/inboxradar?schema=public`
+
+### 2. Production / Live (`APP_ENV=production`)
+- Syncs directly with Supabase Cloud.
+- Designed for live deployment.
+- Requires Supabase credentials (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) and a live `DATABASE_URL` pointing to your Supabase instance.
+
+*See `.env.example` for a complete, commented template of both setups.*
+
 ---
 
 ## 🚀 Getting Started
