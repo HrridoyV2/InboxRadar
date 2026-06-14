@@ -31,7 +31,7 @@ services:
     environment:
       - WATCHFILES_FORCE_POLLING=true
       - CHOKIDAR_USEPOLLING=true
-      - LOCAL_DATABASE_URL=postgresql://user:password@db:5432/inboxradar
+      - DATABASE_URL=postgresql://user:password@db:5432/inboxradar
     env_file:
       - .env
     dns:
