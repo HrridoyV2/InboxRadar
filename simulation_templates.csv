@@ -1,0 +1,6 @@
+subject,body
+"CRITICAL: Database Cluster 'db-prod-01' is UNREACHABLE","Monitoring Alert: The production database cluster 'db-prod-01' has stopped responding to health checks. Connection pool is exhausted and latency is > 5000ms. Immediate investigation required."
+"Urgent: Payment Declined for Subscription #INV-8821","Dear Customer, we were unable to process your recent payment for your 'Enterprise' plan. Your account is scheduled for suspension in 24 hours unless billing details are updated."
+"Client Complaint: 4-hour downtime on Tuesday","Hi, I am very disappointed with the recent downtime. Our operations were paralyzed for hours. We expect a formal RCA and a credit to our account for this SLA breach."
+"SECURITY ALERT: Unauthorized Login Attempt Detected","We detected a login attempt to your admin account from an unrecognized IP address (192.168.1.1) in a different country. Please verify if this was you or change your password immediately."
+"Feature Request: Export Analytics to PDF","Hi team, it would be great if we could export the weekly email stats to a PDF report instead of just CSV. Our management team prefers PDF for their weekly review meetings."

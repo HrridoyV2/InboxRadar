@@ -38,39 +38,27 @@ async def lifespan(app: FastAPI):
         try:
             template_count = await prisma.simulationtemplate.count()
             if template_count == 0:
-                logger.info("Simulation templates table is empty. Attempting to seed from code...")
+                logger.info("Simulation templates table is empty. Attempting to seed from CSV...")
                 
-                TEMPLATES = [
-                    {
-                        "subject": "CRITICAL: Database Cluster 'db-prod-01' is UNREACHABLE",
-                        "body": "Monitoring Alert: The production database cluster 'db-prod-01' has stopped responding to health checks. Connection pool is exhausted and latency is > 5000ms. Immediate investigation required."
-                    },
-                    {
-                        "subject": "Urgent: Payment Declined for Subscription #INV-8821",
-                        "body": "Dear Customer, we were unable to process your recent payment for your 'Enterprise' plan. Your account is scheduled for suspension in 24 hours unless billing details are updated."
-                    },
-                    {
-                        "subject": "Client Complaint: 4-hour downtime on Tuesday",
-                        "body": "Hi, I am very disappointed with the recent downtime. Our operations were paralyzed for hours. We expect a formal RCA and a credit to our account for this SLA breach."
-                    },
-                    {
-                        "subject": "SECURITY ALERT: Unauthorized Login Attempt Detected",
-                        "body": "We detected a login attempt to your admin account from an unrecognized IP address (192.168.1.1) in a different country. Please verify if this was you or change your password immediately."
-                    },
-                    {
-                        "subject": "Feature Request: Export Analytics to PDF",
-                        "body": "Hi team, it would be great if we could export the weekly email stats to a PDF report instead of just CSV. Our management team prefers PDF for their weekly review meetings."
-                    }
-                ]
+                import csv
+                from app.core.config import ROOT_DIR
+                csv_path = ROOT_DIR / "simulation_templates.csv"
                 
-                for item in TEMPLATES:
-                    await prisma.simulationtemplate.create(
-                        data={
-                            "subject": item.get("subject", "No Subject"),
-                            "body": item.get("body", "")
-                        }
-                    )
-                logger.info(f"Successfully seeded {len(TEMPLATES)} templates to Supabase.")
+                if csv_path.exists():
+                    templates_seeded = 0
+                    with open(csv_path, mode="r", encoding="utf-8") as f:
+                        reader = csv.DictReader(f)
+                        for row in reader:
+                            await prisma.simulationtemplate.create(
+                                data={
+                                    "subject": row.get("subject", "No Subject"),
+                                    "body": row.get("body", "")
+                                }
+                            )
+                            templates_seeded += 1
+                    logger.info(f"Successfully seeded {templates_seeded} templates from CSV to database.")
+                else:
+                    logger.warning(f"Could not find {csv_path} for seeding.")
         except Exception as seed_err:
             logger.error(f"Failed to seed templates during startup: {seed_err}")
 
