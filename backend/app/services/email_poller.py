@@ -28,29 +28,36 @@ main_event_loop = None
 from pathlib import Path
 
 async def get_simulation_templates() -> List[Dict[str, Any]]:
-    """Fetches simulation templates from the database."""
+    """Fetches simulation templates from the CSV file."""
     try:
-        # 0. Check for DB connection
-        if not prisma.is_connected():
-            await prisma.connect()
-
-        # Use raw query to bypass any schema mismatch between local prisma client and live DB
-        templates = await prisma.query_raw("SELECT * FROM simulation_templates ORDER BY created_at DESC;")
+        import csv
+        from pathlib import Path
         
+        # This will securely evaluate to /app inside Docker, and ./backend locally.
+        BASE_DIR = Path(__file__).resolve().parent.parent.parent
+        csv_path = BASE_DIR / "simulation_templates.csv"
         result = []
-        for t in templates:
-            # Handle different DB column names (e.g. sender vs from)
-            sender_val = t.get('from') or t.get('sender') or f"System Simulator <{settings.EMAIL_USER}>"
-            result.append({
-                "id": str(t.get('id', '')),
-                "subject": t.get('subject', 'No Subject'),
-                "body": t.get('body', ''),
-                "sender": sender_val
-            })
+        
+        if csv_path.exists():
+            with open(csv_path, mode="r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    result.append({
+                        "id": row.get("id", ""),
+                        "subject": row.get("subject", "No Subject"),
+                        "body": row.get("body", ""),
+                        "category": row.get("category", "") or None,
+                        "is_important": str(row.get("is_important", "")).strip().lower() == "true",
+                        "priority": row.get("priority", "") or None,
+                        "reason": row.get("reason", "") or None,
+                        "sender": f"System Simulator <{settings.EMAIL_USER}>"
+                    })
+        else:
+            logger.warning(f"Could not find {csv_path} for simulation templates.")
             
         return result
     except Exception as e:
-        logger.error(f"Failed to fetch simulation templates: {e}")
+        logger.error(f"Failed to fetch simulation templates from CSV: {e}")
         return []
 
 

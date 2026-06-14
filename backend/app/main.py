@@ -34,25 +34,42 @@ async def lifespan(app: FastAPI):
         await prisma.connect()
         logger.info("Prisma client database connection established.")
         
-        # Seed Simulation Templates if table is empty
+        # Seed Simulation Templates
         try:
+            if settings.APP_ENV == "development":
+                # In development, always clear and re-seed templates from the CSV to stay fresh
+                await prisma.simulationtemplate.delete_many()
+                
             template_count = await prisma.simulationtemplate.count()
             if template_count == 0:
                 logger.info("Simulation templates table is empty. Attempting to seed from CSV...")
                 
                 import csv
-                from app.core.config import ROOT_DIR
-                csv_path = ROOT_DIR / "simulation_templates.csv"
+                from pathlib import Path
+                
+                # This safely points to /app inside Docker and ./backend locally
+                BASE_DIR = Path(__file__).resolve().parent.parent
+                csv_path = BASE_DIR / "simulation_templates.csv"
                 
                 if csv_path.exists():
                     templates_seeded = 0
                     with open(csv_path, mode="r", encoding="utf-8") as f:
                         reader = csv.DictReader(f)
                         for row in reader:
+                            # Safely parse fields
+                            cat = row.get("category", "").strip()
+                            prio = row.get("priority", "").strip()
+                            reas = row.get("reason", "").strip()
+                            
                             await prisma.simulationtemplate.create(
                                 data={
+                                    "id": row.get("id"),
                                     "subject": row.get("subject", "No Subject"),
-                                    "body": row.get("body", "")
+                                    "body": row.get("body", ""),
+                                    "category": cat if cat else None,
+                                    "is_important": str(row.get("is_important", "")).strip().lower() == "true",
+                                    "priority": prio if prio else None,
+                                    "reason": reas if reas else None,
                                 }
                             )
                             templates_seeded += 1
